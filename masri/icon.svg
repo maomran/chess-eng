@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f4c5c"/>
+  <path d="M256 92 L420 400 H92 Z" fill="#e9b949"/>
+  <path d="M256 92 L420 400 H256 Z" fill="#d49a2a"/>
+  <text x="256" y="470" text-anchor="middle" font-family="Arial, sans-serif" font-size="64" font-weight="700" fill="#fbf6ec">مصري</text>
+</svg>

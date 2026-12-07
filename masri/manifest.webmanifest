@@ -1,0 +1,12 @@
+{
+  "name": "Masri — Learn Egyptian Arabic",
+  "short_name": "Masri",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ec",
+  "theme_color": "#0f4c5c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

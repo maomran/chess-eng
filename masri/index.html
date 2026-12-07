@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Masri — Learn Egyptian Arabic</title>
+  <meta name="description" content="Learn Egyptian Arabic (Masri) with lessons, quizzes, flashcards and an AI conversation tutor.">
+  <meta name="theme-color" content="#0f4c5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Masri">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand"><span class="brand-ar">مصري</span><span class="brand-en">Masri</span></a>
+    <div class="stats">
+      <span title="Day streak" id="streak">🔥 0</span>
+      <span title="Points" id="xp">⭐ 0</span>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabbar">
+    <a href="#/" data-tab="learn"><span>📚</span>Learn</a>
+    <a href="#/review" data-tab="review"><span>🃏</span>Review</a>
+    <a href="#/tutor" data-tab="tutor"><span>💬</span>AI Tutor</a>
+    <a href="#/settings" data-tab="settings"><span>⚙️</span>Settings</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

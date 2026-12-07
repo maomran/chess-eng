@@ -1,5 +1,8 @@
 # Best Move – chess analyzer for iPhone
 
+> This repo also hosts **Masri**, an app for learning Egyptian Arabic with an AI tutor, in [`masri/`](masri/README.md)
+> (served at `/masri/` on GitHub Pages).
+
 A web app (installable on the iPhone home screen) that shows the best move for any chess position.
 The engine is **Stockfish 19** compiled to WebAssembly, and it runs entirely on your phone.
 
