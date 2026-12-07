@@ -50,9 +50,24 @@
   // ---------------- Speech (Arabic text-to-speech) ----------------
   let voices = [];
   const loadVoices = () => { voices = (window.speechSynthesis && speechSynthesis.getVoices()) || []; };
-  if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-  const arVoice = () =>
-    voices.find((v) => /ar[-_]EG/i.test(v.lang)) || voices.find((v) => /^ar/i.test(v.lang)) || null;
+  if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); fillVoicePicker(); }; }
+  const isEg = (v) => /ar[-_]EG/i.test(v.lang) || /egypt|salma|shakir/i.test(v.name);
+  const arVoices = () => voices.filter((v) => /^ar/i.test(v.lang))
+    .sort((a, b) => (isEg(b) - isEg(a)) || (/natural|online|neural/i.test(b.name) - /natural|online|neural/i.test(a.name)));
+  // Chosen voice from Settings, else best Egyptian voice (Edge's "Salma"/"Shakir" natural voices are best), else any Arabic
+  const arVoice = () => voices.find((v) => v.voiceURI === state.voice) || arVoices()[0] || null;
+  function fillVoicePicker() {
+    const sel = document.getElementById("voicePick");
+    if (!sel) return;
+    const list = arVoices(), cur = arVoice();
+    sel.innerHTML = list.length
+      ? list.map((v) => `<option value="${esc(v.voiceURI)}" ${cur && v.voiceURI === cur.voiceURI ? "selected" : ""}>${isEg(v) ? "🇪🇬 " : ""}${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+      : "<option>No Arabic voice on this device</option>";
+    const eg = document.getElementById("egStatus");
+    if (eg) eg.innerHTML = list.some(isEg)
+      ? "✅ This device has an Egyptian voice (marked 🇪🇬)."
+      : "⚠️ No Egyptian voice found on this device — see the tips below.";
+  }
   let warned = false;
   function speak(text, { rate = 0.8, onend } = {}) {
     if (!window.speechSynthesis) { toast("Read-aloud isn't supported on this device"); onend && onend(); return; }
@@ -60,7 +75,7 @@
     const clean = String(text).replace(/[\p{Extended_Pictographic}️‍]/gu, "").trim();
     const u = new SpeechSynthesisUtterance(clean);
     const v = arVoice();
-    if (v) u.voice = v; else if (!warned) { warned = true; toast("Tip: add an Arabic voice in your device settings 🔊", 3500); }
+    if (v) u.voice = v; else if (!warned) { warned = true; toast("Tip: see ⚙️ Settings to get an Arabic voice 🔊", 3500); }
     u.lang = v ? v.lang : "ar-EG";
     u.rate = rate;
     if (onend) { u.onend = onend; u.onerror = onend; }
@@ -403,7 +418,20 @@
         <p>The sounds line uses <b>Franco</b> — the way Egyptians type Arabic on their phones:</p>
         <p><b>3</b> = ع (a deep "a" from the throat) · <b>7</b> = ح (a breathy h) · <b>2</b> = ء / ق (a tiny stop, like the middle of "uh-oh")<br>
         <b>kh</b> = خ (like Scottish "loch") · <b>gh</b> = غ (a gargly r) · <b>g</b> = ج (hard g, like "go")</p>
-        <p>🔊 Read-aloud uses your device's Arabic voice. Egyptian (ar-EG) is used when available; otherwise standard Arabic.</p>
+      </div>
+      <h2>Voice 🔊</h2>
+      <div class="form">
+        <label>Read-aloud voice<select id="voicePick" style="font:inherit;padding:10px;border-radius:12px;border:2px solid #eee"></select></label>
+        <p id="egStatus" style="margin:0"></p>
+        <div class="row"><button class="btn blue" type="button" data-say="أهلًا يا حبايبي! إزيكم النهارده؟ يلا نلعب!">🔊 Test voice</button></div>
+        <div class="help">
+          <b>Getting a real Egyptian voice:</b>
+          <ul>
+            <li><b>Best &amp; free: open this app in Microsoft Edge</b> (Windows, Mac, or Android). Edge includes the natural Egyptian voices <b>Salma</b> and <b>Shakir</b> — pick one above.</li>
+            <li><b>Windows:</b> Settings → Time &amp; language → Speech → Add voices → <i>Arabic (Egypt)</i>.</li>
+            <li>iPhone, iPad, Android and Chrome only have standard (Gulf/MSA-style) Arabic voices for now — they work, but won't sound Egyptian.</li>
+          </ul>
+        </div>
       </div>
       <h2>Progress</h2>
       <div class="row">
@@ -442,6 +470,7 @@
     $("#brandNames").textContent = `${n.noah.en} & ${n.amen.en}`;
     renderStars();
     if (location.hash.startsWith("#/create")) { const p = $("#pages"); p.insertAdjacentHTML("beforeend", pageEditor(1) + pageEditor(2)); }
+    fillVoicePicker();
     window.scrollTo(0, 0);
   }
 
@@ -504,6 +533,10 @@
       toast("Story saved! 📚");
       location.hash = `#/story/${story.id}/0`;
     }
+  });
+
+  document.addEventListener("change", (ev) => {
+    if (ev.target.id === "voicePick") { state.voice = ev.target.value; save(); fillVoicePicker(); speak("أهلًا! أنا هقرالكم الحواديت."); }
   });
 
   window.addEventListener("hashchange", render);
