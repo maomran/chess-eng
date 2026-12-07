@@ -4,11 +4,10 @@
 
   // ---------------- State (saved on this device) ----------------
   const KEY = "ahlan-noah-amen-v1";
-  const state = Object.assign(
-    { stars: 0, done: {}, names: null, custom: [], showTr: true, showEn: true },
-    JSON.parse(localStorage.getItem(KEY) || "{}")
-  );
-  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { /* storage unavailable */ }
+  const state = Object.assign({ stars: 0, done: {}, names: null, custom: [], showTr: true, showEn: true }, saved);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
   const names = () => ({
     noah: Object.assign({}, DEFAULT_NAMES.noah, state.names && state.names.noah),
     amen: Object.assign({}, DEFAULT_NAMES.amen, state.names && state.names.amen),
@@ -447,13 +446,21 @@
   }
 
   // ---------------- Events ----------------
+  // In-page "tap again to confirm" (browser dialogs are blocked in some viewers)
+  let armed = null;
+  const confirmTap = (key, msg) => {
+    if (armed === key) { armed = null; return true; }
+    armed = key; toast(msg); setTimeout(() => { if (armed === key) armed = null; }, 3000);
+    return false;
+  };
+
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("button, a");
     if (!t) return;
     if (t.id === "backBtn") { history.length > 1 ? history.back() : (location.hash = "#/"); return; }
     if (t.dataset.del) {
       ev.preventDefault();
-      if (confirm("Delete this story?")) { state.custom = state.custom.filter((s) => s.id !== t.dataset.del); save(); render(); }
+      if (confirmTap("del-" + t.dataset.del, "Tap 🗑️ again to delete")) { state.custom = state.custom.filter((s) => s.id !== t.dataset.del); save(); render(); }
       return;
     }
     if (t.dataset.toggle) { state[t.dataset.toggle] = !state[t.dataset.toggle]; save(); render(); return; }
@@ -462,7 +469,7 @@
     if (t.id === "playAll") { playConvo(location.hash.split("/")[2]); return; }
     if (t.id === "again") { game = null; render(); return; }
     if (t.id === "addPage") { const p = $("#pages"); p.insertAdjacentHTML("beforeend", pageEditor(p.children.length + 1)); return; }
-    if (t.id === "resetProgress") { if (confirm("Reset all stars?")) { state.stars = 0; state.done = {}; save(); render(); } return; }
+    if (t.id === "resetProgress") { if (confirmTap("reset", "Tap again to reset stars")) { state.stars = 0; state.done = {}; save(); render(); } return; }
     if (t.dataset.say) { speak(t.dataset.say); }
   });
 
