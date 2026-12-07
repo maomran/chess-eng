@@ -10,7 +10,7 @@
 
 const DEFAULT_NAMES = {
   noah: { en: "Noah", ar: "نوح", emoji: "🧒" },
-  amen: { en: "Amen", ar: "أمين", emoji: "👦" },
+  amen: { en: "Amen", ar: "آمن", emoji: "👦" },
 };
 
 // ---------- Alphabet ----------

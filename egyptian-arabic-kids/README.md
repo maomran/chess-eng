@@ -27,7 +27,7 @@ The app uses the browser's built-in speech (Web Speech API). It picks an Egyptia
 
 ## Customising
 - All content lives in **`data.js`**: alphabet words, stories, conversations and word cards. Edit or add entries there.
-- `{N}` and `{A}` in any text become the names set in Settings. The defaults are Noah / نوح and Amen / أمين.
+- `{N}` and `{A}` in any text become the names set in Settings. The defaults are Noah / نوح and Amen / آمن.
 - Progress (stars), names and custom stories are saved in the browser's `localStorage`.
 
 ## Files
