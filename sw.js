@@ -1,5 +1,5 @@
 // Caches the app shell (including the engine) so it works offline after the first visit.
-const CACHE = 'bestmove-v13';
+const CACHE = 'bestmove-v14';
 const ASSETS = [
   './',
   'index.html',

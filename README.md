@@ -48,7 +48,7 @@ Each half of the screen is one player's button; the top half is upside down for 
 player taps their own half after moving. Every press clicks, a softer tick sounds for every 10 seconds a player
 goes without pressing, and an alarm sounds when a flag falls. The bar in the middle pauses, resets, mutes,
 changes the time control or leaves the clock. The screen is kept awake while the clock is open where the browser allows it.
-If you hear nothing on iPhone, check that the ring/silent switch isn't on silent.
+Sounds play even when an iPhone is on silent (turn off **Play sounds even when the iPhone is on silent** in the clock setup if you'd rather they didn't); use the volume buttons while the clock is open to set the loudness.
 
 ## Visitor analytics
 

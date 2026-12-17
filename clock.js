@@ -11,7 +11,7 @@ const PRESETS = [
 
 const $ = (id) => document.getElementById(id);
 
-const settings = { minutes: 5, increment: 0, sound: true, reminder: true };
+const settings = { minutes: 5, increment: 0, sound: true, reminder: true, ignoreSilent: true };
 const clock = {
   time: [0, 0],      // ms left: [top, bottom]
   moves: [0, 0],
@@ -33,11 +33,51 @@ let audio = null;
 
 // iOS only allows audio after a tap, so the context is made on the first press.
 function unlockAudio() {
+  // Must start before the audio context is created/resumed, inside the same tap.
+  if (settings.sound && settings.ignoreSilent) playThroughSilentSwitch();
+  else allowSilentSwitch();
   if (!audio) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audio = new Ctx();
   }
   if (audio?.state === 'suspended') audio.resume();
+}
+
+// iPhones mute web sounds when the ring/silent switch is on silent, because they count as
+// background effects. Two ways round it: the Audio Session API (iOS 17+) marks the page's sound
+// as playback, and on older iOS a silent looping <audio> element makes the page count as a
+// media player, which also lets the clock's Web Audio beeps through. Both start on a tap.
+let silentLoop = null;
+
+function silentWavUrl() {
+  const rate = 8000;
+  const samples = rate / 2; // half a second of 8-bit silence
+  const buf = new ArrayBuffer(44 + samples);
+  const v = new DataView(buf);
+  const text = (off, str) => [...str].forEach((c, i) => v.setUint8(off + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); v.setUint32(4, 36 + samples, true); text(8, 'WAVE');
+  text(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  text(36, 'data'); v.setUint32(40, samples, true);
+  new Uint8Array(buf, 44).fill(128); // 128 = silence for 8-bit audio
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+
+function playThroughSilentSwitch() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* unsupported */ }
+  if (!silentLoop) {
+    silentLoop = document.createElement('audio');
+    silentLoop.src = silentWavUrl();
+    silentLoop.loop = true;
+    silentLoop.setAttribute('playsinline', '');
+    silentLoop.setAttribute('x-webkit-airplay', 'deny');
+  }
+  if (silentLoop.paused) silentLoop.play().catch(() => {});
+}
+
+function allowSilentSwitch() {
+  silentLoop?.pause();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { /* unsupported */ }
 }
 
 function beep(freq, ms, volume, type = 'sine', at = 0) {
@@ -216,6 +256,7 @@ function renderSetup() {
   $('clockMinutes').value = settings.minutes;
   $('clockIncrement').value = settings.increment;
   $('clockReminder').checked = settings.reminder;
+  $('clockIgnoreSilent').checked = settings.ignoreSilent;
   for (const b of $('clockPresets').children) {
     b.classList.toggle('on', +b.dataset.m === settings.minutes && +b.dataset.i === settings.increment);
   }
@@ -225,6 +266,7 @@ function readSetup() {
   settings.minutes = Math.min(600, Math.max(0.1, parseFloat($('clockMinutes').value) || 5));
   settings.increment = Math.min(600, Math.max(0, parseInt($('clockIncrement').value, 10) || 0));
   settings.reminder = $('clockReminder').checked;
+  settings.ignoreSilent = $('clockIgnoreSilent').checked;
   saveSettings();
 }
 
@@ -252,6 +294,7 @@ function closeClock() {
   clock.running = false;
   cancelAnimationFrame(raf);
   allowSleep();
+  allowSilentSwitch();
   $('clockView').classList.add('hidden');
   onClose();
 }
@@ -272,7 +315,7 @@ export function initClock({ track, close } = {}) {
   for (const id of ['clockMinutes', 'clockIncrement']) {
     $(id).addEventListener('input', () => { readSetup(); renderSetup(); });
   }
-  $('clockStart').addEventListener('click', () => { unlockAudio(); showRun(); });
+  $('clockStart').addEventListener('click', () => { showRun(); unlockAudio(); });
   $('clockClose').addEventListener('click', closeClock);
 
   // pointerdown reacts instantly (no click delay), which matters when time is short.
@@ -293,7 +336,10 @@ export function initClock({ track, close } = {}) {
     if (clock.active === null || clock.flagged !== null || confirm('Leave the clock? The game time will be lost.')) closeClock();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!$('clockView').classList.contains('hidden') && !$('clockRun').classList.contains('hidden')) keepAwake();
+    // Don't keep "playing" in the background (it would show in the lock screen's media controls);
+    // the next tap on the clock starts it again.
+    if (document.visibilityState === 'hidden') silentLoop?.pause();
+    else if (!$('clockView').classList.contains('hidden') && !$('clockRun').classList.contains('hidden')) keepAwake();
   });
   render();
 }
