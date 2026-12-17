@@ -1,5 +1,5 @@
 // Caches the app shell (including the engine) so it works offline after the first visit.
-const CACHE = 'bestmove-v10';
+const CACHE = 'bestmove-v11';
 const ASSETS = [
   './',
   'index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   'app.js',
   'engine.js',
   'analytics.js',
+  'clock.js',
   'recognizer.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

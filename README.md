@@ -33,6 +33,17 @@ You can switch to **Analyze** at any time to look at the game with the engine.
 The whole app fits on one screen with no scrolling: the board resizes to the space left over, and on wide
 screens (phone in landscape, iPad) the controls sit beside the board.
 
+## Chess clock
+
+Tap **⏱ Clock** at the top of the start screen for a clock for games on a real board. Pick a time control
+(1 min up to 60 min, with or without increment, or type your own) and tap **Start**, then put the phone beside the board.
+Each half of the screen is one player's button; the top half is upside down for the player sitting opposite
+(in landscape the halves sit side by side). The first press starts the other player's clock; after that each
+player taps their own half after moving. Every press clicks, a softer tick sounds for every 10 seconds a player
+goes without pressing, and an alarm sounds when a flag falls. The bar in the middle pauses, resets, mutes,
+changes the time control or leaves the clock. The screen is kept awake while the clock is open where the browser allows it.
+If you hear nothing on iPhone, check that the ring/silent switch isn't on silent.
+
 ## Visitor analytics
 
 `analytics.js` counts visits with [GoatCounter](https://www.goatcounter.com): free, no cookies, no personal data.
@@ -64,6 +75,7 @@ The engine is the *lite, single-threaded* Stockfish build (~1.8 MB), which needs
 |---|---|
 | `index.html`, `styles.css` | Page layout and styling |
 | `app.js` | Board, move input, setup editor, analysis display |
+| `clock.js` | The over-the-board chess clock |
 | `analytics.js` | Optional visitor counts (GoatCounter), off until a site code is set |
 | `engine.js` | Small UCI wrapper around the Stockfish web worker (also used for the computer opponent's levels) |
 | `recognizer.js` | Screenshot → position, on device: finds the board, then a small neural network labels each square |

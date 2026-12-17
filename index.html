@@ -19,6 +19,7 @@
   <header class="top" id="top">
     <h1>Best Move</h1>
     <div class="top-actions">
+      <button id="clockBtn" class="clock-open-btn" title="Chess clock for over-the-board games">⏱ Clock</button>
       <button id="flipBtn" class="icon-btn" title="Flip board" aria-label="Flip board">⇅</button>
     </div>
   </header>
@@ -190,6 +191,35 @@
       <button id="manualFromImgBtn" class="wide hidden">Set it up by hand instead</button>
       <p class="credits muted">Engine: Stockfish 19 (GPL-3.0). Everything runs on your device; only anonymous visit counts are collected (no cookies). Pieces: Cburnett (CC BY-SA 3.0).</p>
     </section>
+    </div>
+  </div>
+
+  <!-- Chess clock (full screen, over everything) -->
+  <div class="clock hidden" id="clockView">
+    <div class="clock-setup" id="clockSetup">
+      <h2>Chess clock</h2>
+      <p class="muted">For games on a real board: put the phone beside it. Each player taps their half of the screen after moving.</p>
+      <div class="clock-presets" id="clockPresets"></div>
+      <div class="row small">
+        <label>Minutes <input type="number" id="clockMinutes" min="0.5" max="600" step="0.5" inputmode="decimal"></label>
+        <label>Increment (s) <input type="number" id="clockIncrement" min="0" max="600" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="row small">
+        <label><input type="checkbox" id="clockReminder"> Soft tick every 10 s while a player thinks</label>
+      </div>
+      <button id="clockStart" class="primary wide clock-start">Start</button>
+      <button id="clockClose" class="wide">Back to the app</button>
+    </div>
+    <div class="clock-run hidden" id="clockRun">
+      <button class="clock-side top" id="clockTop" aria-label="Top player's clock"><span class="clock-time">5:00</span><span class="clock-hint"></span></button>
+      <div class="clock-bar">
+        <button id="clockPause" aria-label="Pause or resume">⏸</button>
+        <button id="clockReset" aria-label="Reset">↺</button>
+        <button id="clockSound" aria-label="Sound on or off">🔊</button>
+        <button id="clockSettings" aria-label="Time control">⚙︎</button>
+        <button id="clockExit" aria-label="Leave the clock">✕</button>
+      </div>
+      <button class="clock-side bottom" id="clockBottom" aria-label="Bottom player's clock"><span class="clock-time">5:00</span><span class="clock-hint"></span></button>
     </div>
   </div>
 

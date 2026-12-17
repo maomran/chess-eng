@@ -1,6 +1,7 @@
 import { Chess, validateFen } from './vendor/chess.js';
 import { Engine } from './engine.js';
 import { startAnalytics, trackEvent } from './analytics.js';
+import { initClock, openClock } from './clock.js';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const FILES = 'abcdefgh';
@@ -867,6 +868,10 @@ function wire() {
     const sqEl = e.target.closest('.sq');
     if (sqEl) onSquareTap(sqEl.dataset.sq);
   });
+  $('clockBtn').addEventListener('click', () => {
+    if (state.engineOn) setEngineOn(false); // no need to keep the engine busy during a real game
+    openClock();
+  });
   $('flipBtn').addEventListener('click', () => {
     state.orientation = state.orientation === 'w' ? 'b' : 'w';
     save();
@@ -1029,6 +1034,7 @@ buildPalette();
 wire();
 positionChanged();
 layout();
+initClock({ track: trackEvent });
 startAnalytics();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
