@@ -232,6 +232,8 @@ input[type=text], input[type=password] { flex: 1; min-width: 0; -webkit-user-sel
 .clock-bar { display: flex; justify-content: center; gap: 10px; }
 .clock-bar button { min-width: 52px; font-size: 20px; padding: 6px 10px; background: #1c1b19; }
 .clock-run.paused .clock-time { opacity: .45; }
+.clock-side.pulse { animation: clock-pulse .45s ease-out; }
+@keyframes clock-pulse { 0% { filter: brightness(1.6); } 100% { filter: none; } }
 
 /* Phone on its side between the players: halves side by side, text upright. */
 @media (orientation: landscape) {

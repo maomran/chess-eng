@@ -41,6 +41,8 @@ function unlockAudio() {
 
 function beep(freq, ms, volume, type = 'sine', at = 0) {
   if (!settings.sound || !audio) return;
+  // iOS can suspend or interrupt the audio context while nothing is playing; wake it up.
+  if (audio.state !== 'running') audio.resume().catch(() => {});
   const t = audio.currentTime + at;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
@@ -55,7 +57,8 @@ function beep(freq, ms, volume, type = 'sine', at = 0) {
 
 const sounds = {
   press: () => beep(1150, 70, 0.45, 'triangle'),
-  reminder: () => beep(880, 60, 0.08),
+  // A softer, lower "tick-tick" than the press click, but loud enough for a phone speaker.
+  reminder: () => [0, 0.16].forEach((at) => beep(880, 90, 0.22, 'triangle', at)),
   flag: () => [0, 0.3, 0.6].forEach((at) => beep(660, 220, 0.5, 'square', at)),
 };
 
@@ -128,10 +131,21 @@ function tick() {
     return;
   }
   if (clock.turnElapsed >= clock.nextReminder) {
-    if (settings.reminder) sounds.reminder();
+    if (settings.reminder) {
+      sounds.reminder();
+      pulse(clock.active);
+    }
     // One tick even if the phone slept through several 10 s marks.
     clock.nextReminder = (Math.floor(clock.turnElapsed / REMINDER_MS) + 1) * REMINDER_MS;
   }
+}
+
+// Briefly flashes a player's half, so the 10 s reminder is visible too.
+function pulse(side) {
+  const el = $(side === 0 ? 'clockTop' : 'clockBottom');
+  el.classList.remove('pulse');
+  void el.offsetWidth; // restart the animation
+  el.classList.add('pulse');
 }
 
 function loop() {
