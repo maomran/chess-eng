@@ -19,7 +19,7 @@
   <header class="top" id="top">
     <h1>Best Move</h1>
     <div class="top-actions">
-      <button id="clockBtn" class="clock-open-btn" title="Chess clock for over-the-board games">⏱ Clock</button>
+      <button id="homeBtn" class="home-btn" title="Back to the start page">⌂ Home</button>
       <button id="flipBtn" class="icon-btn" title="Flip board" aria-label="Flip board">⇅</button>
     </div>
   </header>
@@ -194,6 +194,29 @@
     </div>
   </div>
 
+  <!-- Start page -->
+  <div class="landing" id="landing">
+    <div class="landing-inner">
+      <img src="icons/icon-192.png" alt="" class="landing-logo">
+      <h1>Best Move</h1>
+      <p class="muted">Chess tools that run on your phone.</p>
+      <div class="landing-choices">
+      <button class="landing-btn" id="goAnalyze">
+        <span class="landing-icon">🔍</span>
+        <span><b>Best move</b><small>Find the best move from the start, a setup or a screenshot</small></span>
+      </button>
+      <button class="landing-btn" id="goClock">
+        <span class="landing-icon">⏱</span>
+        <span><b>Chess clock</b><small>Two big buttons for games on a real board</small></span>
+      </button>
+      <button class="landing-btn" id="goPlay">
+        <span class="landing-icon">🤖</span>
+        <span><b>Play vs computer</b><small>Eight levels, from beginner to full strength</small></span>
+      </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Chess clock (full screen, over everything) -->
   <div class="clock hidden" id="clockView">
     <div class="clock-setup" id="clockSetup">
@@ -208,7 +231,7 @@
         <label><input type="checkbox" id="clockReminder"> Soft tick every 10 s while a player thinks</label>
       </div>
       <button id="clockStart" class="primary wide clock-start">Start</button>
-      <button id="clockClose" class="wide">Back to the app</button>
+      <button id="clockClose" class="wide">⌂ Home</button>
     </div>
     <div class="clock-run hidden" id="clockRun">
       <button class="clock-side top" id="clockTop" aria-label="Top player's clock"><span class="clock-time">5:00</span><span class="clock-hint"></span></button>

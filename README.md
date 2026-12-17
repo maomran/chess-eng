@@ -3,6 +3,12 @@
 A web app (installable on the iPhone home screen) that shows the best move for any chess position.
 The engine is **Stockfish 19** compiled to WebAssembly, and it runs entirely on your phone.
 
+## Start page
+
+The app opens on a start page with three choices: **Best move** (analysis), **Chess clock** and **Play vs computer**.
+**⌂ Home** at the top of the app, or **⌂ Home** / **✕** in the clock, goes back to it. Links ending in
+`#analyze`, `#play` or `#clock` skip the start page.
+
 ## Three ways to get a position on the board
 
 1. **Start of the game.** Open the app and tap **Analyze**, or play moves by tapping a piece and then its target square.
@@ -35,7 +41,7 @@ screens (phone in landscape, iPad) the controls sit beside the board.
 
 ## Chess clock
 
-Tap **⏱ Clock** at the top of the start screen for a clock for games on a real board. Pick a time control
+Tap **Chess clock** on the start page for a clock for games on a real board. Pick a time control
 (1 min up to 60 min, with or without increment, or type your own) and tap **Start**, then put the phone beside the board.
 Each half of the screen is one player's button; the top half is upside down for the player sitting opposite
 (in landscape the halves sit side by side). The first press starts the other player's clock; after that each

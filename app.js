@@ -868,10 +868,10 @@ function wire() {
     const sqEl = e.target.closest('.sq');
     if (sqEl) onSquareTap(sqEl.dataset.sq);
   });
-  $('clockBtn').addEventListener('click', () => {
-    if (state.engineOn) setEngineOn(false); // no need to keep the engine busy during a real game
-    openClock();
-  });
+  $('homeBtn').addEventListener('click', showLanding);
+  $('goAnalyze').addEventListener('click', () => leaveLanding('analyze'));
+  $('goPlay').addEventListener('click', () => leaveLanding('play'));
+  $('goClock').addEventListener('click', () => leaveLanding('clock'));
   $('flipBtn').addEventListener('click', () => {
     state.orientation = state.orientation === 'w' ? 'b' : 'w';
     save();
@@ -988,6 +988,27 @@ function wire() {
   });
 }
 
+// ---------- start page ----------
+
+function showLanding() {
+  if (state.engineOn) setEngineOn(false);
+  $('landing').classList.remove('hidden');
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// where: 'analyze', 'play' or 'clock'.
+function leaveLanding(where) {
+  trackEvent(`open-${where}`);
+  $('landing').classList.add('hidden');
+  if (where === 'clock') {
+    openClock();
+  } else {
+    switchTab(where);
+    queueLayout();
+  }
+  history.replaceState(null, '', `#${where}`);
+}
+
 // ---------- layout ----------
 
 // Sizes the board so everything fits on screen without scrolling: in portrait the board gets the
@@ -1034,7 +1055,12 @@ buildPalette();
 wire();
 positionChanged();
 layout();
-initClock({ track: trackEvent });
+initClock({ track: trackEvent, close: showLanding });
+// The start page shows on launch; #analyze, #play or #clock in the URL go straight there.
+{
+  const where = location.hash.slice(1);
+  if (['analyze', 'play', 'clock'].includes(where)) leaveLanding(where);
+}
 startAnalytics();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

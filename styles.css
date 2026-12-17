@@ -202,7 +202,41 @@ input[type=text], input[type=password] { flex: 1; min-width: 0; -webkit-user-sel
 
 /* ---------- chess clock ---------- */
 .top-actions { display: flex; gap: 8px; align-items: center; }
-.clock-open-btn { padding: 4px 12px; font-weight: 600; }
+.home-btn { padding: 4px 12px; font-weight: 600; }
+
+/* ---------- start page ---------- */
+.landing {
+  position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.landing-inner {
+  min-height: 100%; max-width: 480px; margin: 0 auto; padding: 24px 16px;
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+}
+.landing-logo { width: 72px; height: 72px; border-radius: 16px; align-self: center; }
+.landing h1 { margin: 0; text-align: center; font-size: 30px; }
+.landing-inner > .muted { text-align: center; margin: 0 0 8px; font-size: 15px; }
+.landing-btn {
+  display: flex; align-items: center; gap: 16px; text-align: left;
+  min-height: min(19vh, 140px); padding: 16px 20px; border-radius: 16px;
+  background: var(--panel); border: 1px solid #3a3835;
+}
+.landing-btn:active { background: var(--panel-2); }
+.landing-btn b { display: block; font-size: 22px; }
+.landing-btn small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.landing-icon { font-size: 40px; line-height: 1; flex: none; width: 52px; text-align: center; }
+.landing-choices { display: flex; flex-direction: column; gap: 14px; }
+
+/* Phone on its side: buttons in a row, smaller header. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .landing-inner { max-width: 900px; gap: 8px; padding: 12px 16px; }
+  .landing-logo { display: none; }
+  .landing h1 { font-size: 24px; }
+  .landing-choices { flex-direction: row; }
+  .landing-btn { flex: 1; flex-direction: column; text-align: center; gap: 8px; min-height: 0; padding: 16px 10px; }
+  .landing-btn b { font-size: 19px; }
+  .landing-btn small { font-size: 13px; }
+}
 
 .clock {
   position: fixed; inset: 0; z-index: 30; background: #000;

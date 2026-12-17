@@ -23,6 +23,7 @@ const clock = {
   nextReminder: REMINDER_MS,
 };
 let onTrack = () => {};
+let onClose = () => {};
 let raf = 0;
 let wakeLock = null;
 
@@ -252,10 +253,12 @@ function closeClock() {
   cancelAnimationFrame(raf);
   allowSleep();
   $('clockView').classList.add('hidden');
+  onClose();
 }
 
-export function initClock({ track } = {}) {
+export function initClock({ track, close } = {}) {
   if (track) onTrack = track;
+  if (close) onClose = close;
   loadSettings();
   $('clockPresets').innerHTML = PRESETS.map(([m, i]) =>
     `<button data-m="${m}" data-i="${i}">${i ? `${m} | ${i}` : `${m} min`}</button>`).join('');
